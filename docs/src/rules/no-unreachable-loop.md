@@ -21,15 +21,27 @@ for (let i = 0; i < arr.length; i++) {
 }
 ```
 
-In rare cases where only one iteration (or at most one iteration) is intended behavior, the code should be refactored to use `if` conditionals instead of `while`, `do-while` and `for` loops. It's considered a best practice to avoid using loop constructs for such cases.
+If the body should run at most once, an `if` statement can make that intent clearer than a loop.
 
 ## Rule Details
 
-This rule aims to detect and disallow loops that can have at most one iteration, by performing static code path analysis on loop bodies.
+This rule reports loops whose bodies always exit before reaching a second iteration. It analyzes the paths through the body, including paths that end with `break`, `return`, or `throw`.
 
-In particular, this rule will disallow a loop with a body that exits the loop in all code paths. If all code paths in the loop's body will end with either a `break`, `return` or a `throw` statement, the second iteration of such loop is certainly unreachable, regardless of the loop's condition.
+By default, it checks `while`, `do-while`, `for`, `for-in`, and `for-of` loops.
 
-This rule checks `while`, `do-while`, `for`, `for-in` and `for-of` loops. You can optionally disable checks for each of these constructs.
+## Options
+
+The `ignore` option is an array of loop types to skip. It defaults to `[]`.
+
+* `"WhileStatement"` skips `while` loops.
+* `"DoWhileStatement"` skips `do-while` loops.
+* `"ForStatement"` skips `for` loops.
+* `"ForInStatement"` skips `for-in` loops.
+* `"ForOfStatement"` skips `for-of` loops.
+
+## Examples
+
+### Default behavior
 
 Examples of **incorrect** code for this rule:
 
@@ -137,7 +149,7 @@ for (foo of bar) {
 
 :::
 
-Please note that this rule is not designed to check loop conditions, and will not warn in cases such as the following examples.
+The rule analyzes the loop body. It allows these loops, whose conditions or inputs limit them to one iteration.
 
 Examples of additional **correct** code for this rule:
 
@@ -161,21 +173,7 @@ for (const a of [1]) {
 
 :::
 
-## Options
-
-This rule has an object option, with one option:
-
-* `"ignore"` - an optional array of loop types that will be ignored by this rule.
-
-### ignore
-
-You can specify up to 5 different elements in the `"ignore"` array:
-
-* `"WhileStatement"` - to ignore all `while` loops.
-* `"DoWhileStatement"` - to ignore all `do-while` loops.
-* `"ForStatement"` - to ignore all `for` loops (does not apply to `for-in` and `for-of` loops).
-* `"ForInStatement"` - to ignore all `for-in` loops.
-* `"ForOfStatement"` - to ignore all `for-of` loops.
+### Ignore specific loop types
 
 Examples of **correct** code for this rule with the `"ignore"` option:
 
